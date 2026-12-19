@@ -86,6 +86,7 @@ def _mm_args(hf_checkpoint, *, context_parallel_size=1, mtp_num_layers=None, **o
         qkv_format="thd",
         megatron_to_hf_mode="raw",
         enable_witness=False,
+        allgather_cp=False,
         backend=SimpleNamespace(context_parallel_size=context_parallel_size, mtp_num_layers=mtp_num_layers),
     )
     return SimpleNamespace(**(args | overrides))
@@ -96,7 +97,6 @@ def _mm_args(hf_checkpoint, *, context_parallel_size=1, mtp_num_layers=None, **o
     [
         ({"multimodal_token_space_processing": False}, "--multimodal-token-space-processing"),
         ({"qkv_format": "bshd"}, "--qkv-format thd"),
-        ({"context_parallel_size": 2}, "--context-parallel-size 1"),
         ({"megatron_to_hf_mode": "bridge"}, "--megatron-to-hf-mode raw"),
         ({"mtp_num_layers": 1}, "MTP re-embeds"),
         ({"enable_witness": True}, "witness"),
@@ -110,6 +110,16 @@ def test_images_reject_what_the_vision_tower_cannot_run_under(tmp_path, override
     check_multimodal_setup(_mm_args(checkpoint))
     with pytest.raises(ValueError, match=re.escape(message)):
         check_multimodal_setup(_mm_args(checkpoint, **override))
+
+
+def test_images_with_context_parallel_need_allgather_cp(tmp_path):
+    # allgather CP gives each rank one contiguous chunk, which the image rows are placed into; zigzag does not.
+    from miles_plugins.models.deepseek_v4_1.mm_towers import check_multimodal_setup
+
+    checkpoint = _mm_checkpoint(tmp_path)
+    check_multimodal_setup(_mm_args(checkpoint, context_parallel_size=2, allgather_cp=True))
+    with pytest.raises(ValueError, match="--allgather-cp"):
+        check_multimodal_setup(_mm_args(checkpoint, context_parallel_size=2))
 
 
 def test_images_accept_a_checkpoint_without_an_index(tmp_path):
