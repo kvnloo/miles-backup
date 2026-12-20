@@ -85,8 +85,8 @@ class Platform:
 
 
 def _is_sail() -> bool:
-    """SAIL is CUDA-like (torch.cuda, PCCL as "nccl"); the alixpu device node and a ZW device name identify it."""
-    return os.path.exists("/dev/alixpu") and torch.cuda.is_available() and "ZW" in torch.cuda.get_device_name()
+    """Identify SAIL from its device node without initializing the runtime in CPU workers."""
+    return os.path.exists("/dev/alixpu")
 
 
 def _select_platform() -> Platform:

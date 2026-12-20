@@ -27,17 +27,15 @@ def test_sail_is_probed_behind_the_cuda_default(monkeypatch):
     assert type(platforms._select_platform()) is platforms.Platform
 
 
-def test_is_sail_probes_the_device_node_and_zw_device_name(monkeypatch):
-    monkeypatch.setattr(platforms.os.path, "exists", lambda p: p == "/dev/alixpu")
-    monkeypatch.setattr(platforms.torch.cuda, "is_available", lambda: True)
-    monkeypatch.setattr(platforms.torch.cuda, "get_device_name", lambda: "ZW-M890P")
-    assert platforms._is_sail() is True
-    monkeypatch.setattr(platforms.torch.cuda, "get_device_name", lambda: "NVIDIA H200")
-    assert platforms._is_sail() is False
-    monkeypatch.setattr(platforms.torch.cuda, "is_available", lambda: False)
-    assert platforms._is_sail() is False
-    monkeypatch.setattr(platforms.os.path, "exists", lambda p: False)
-    assert platforms._is_sail() is False
+@pytest.mark.parametrize("node_exists", [True, False])
+def test_is_sail_probes_the_device_node_without_initializing_cuda(monkeypatch, node_exists):
+    def refuse(*args, **kwargs):
+        raise AssertionError("the probe must not touch torch.cuda")
+
+    monkeypatch.setattr(platforms.torch.cuda, "is_available", refuse)
+    monkeypatch.setattr(platforms.torch.cuda, "get_device_name", refuse)
+    monkeypatch.setattr(platforms.os.path, "exists", lambda path: path == "/dev/alixpu" and node_exists)
+    assert platforms._is_sail() is node_exists
 
 
 def test_a_dynamic_helper_runs_eager_where_the_platform_compiles_static_shapes_only(monkeypatch):
