@@ -1,8 +1,9 @@
-"""Qwen3.5-35B-A3B on the geo3k multi-turn recipe, in token space.
+"""Qwen3.5-35B-A3B on the geo3k multi-turn recipe, in token space through the TITO session server.
 
 Runs `examples/geo3k_vlm/multi_turn/run_geo3k_vlm_multi_turn_token_space.py` as committed, cut to two
-rollouts of 8 prompts on 4 GPUs: TP2 x EP4 with the Adam state on the host, routing replay over the per-turn
-rows, DP vision encoder and the disk item feature cache on two TP2 engines. Functionality, not accuracy.
+rollouts of 8 prompts on 4 GPUs: TP2 x EP4 with the Adam state on the host, session server v2
+(`--tito-model qwen35`), routing replay over the per-turn rows, DP vision encoder and the disk item feature
+cache on two TP2 engines. Functionality, not accuracy.
 """
 
 from examples.geo3k_vlm.multi_turn.run_geo3k_vlm_multi_turn_token_space import ScriptArgs, execute, prepare

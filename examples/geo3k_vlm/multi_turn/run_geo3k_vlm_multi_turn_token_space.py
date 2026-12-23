@@ -1,9 +1,11 @@
 """Multi-turn geo3k image RL for Qwen3.5-35B-A3B on the plugin text model, with the frozen vision tower, in token space.
 
-SGLang expands each turn's image placeholders in token space, runs the vision tower unsharded (DP encoder) and caches
-the per-image features on disk; every trainer rank rebuilds the same tensors from the shared image files in the
-background (``--multimodal-token-space-processing``). Routing replay records each turn's own rows, so the trainer
-replays the experts the engine chose for every turn. The rollout, environment and reward are those of
+Runs the three-turn geo3k interaction loop through the TITO session server (``--use-session-server v2``,
+``--tito-model qwen35``) via ``examples.geo3k_vlm.multi_turn.session_rollout``. SGLang expands each turn's image
+placeholders in token space, runs the vision tower unsharded (DP encoder) and caches the per-image features on disk;
+every trainer rank rebuilds the same tensors from the shared image files in the background
+(``--multimodal-token-space-processing``). Routing replay records each turn's own rows through the session server, so
+the trainer replays the experts the engine chose for every turn. The environment and reward are those of
 ``run_geo3k_vlm_multi_turn.py``.
 
 Args:
@@ -72,9 +74,8 @@ def execute(args: ScriptArgs):
         """--multimodal-keys '{"image": "images"}' """
         f"--shared-media-dir {data_dir}/media "
         "--rm-type math "
-        "--apply-chat-template "
         """--apply-chat-template-kwargs '{"enable_thinking": false}' """
-        "--custom-generate-function-path examples.geo3k_vlm.multi_turn.rollout.generate "
+        "--custom-generate-function-path examples.geo3k_vlm.multi_turn.session_rollout.generate "
         "--max-turns 3 "
         "--rollout-interaction-env-path examples.geo3k_vlm.multi_turn.env_geo3k "
         "--rollout-shuffle "
@@ -84,6 +85,15 @@ def execute(args: ScriptArgs):
         "--rollout-max-response-len 4096 "
         "--rollout-temperature 1 "
         "--global-batch-size 256 "
+    )
+
+    # The TITO session server renders the chat template, keeps media checkpoints expanded across turns, and
+    # manages incremental routing replay (R3).
+    session_args = (
+        "--use-session-server v2 "
+        "--tito-model qwen35 "
+        "--custom-agent-function-path examples.geo3k_vlm.multi_turn.session_rollout.run_agent "
+        "--custom-agent-function-mode inline "
     )
 
     # SGLang expands the images and runs the vision tower unsharded like the trainer; the per-item features are
@@ -155,6 +165,7 @@ def execute(args: ScriptArgs):
     train_args = (
         f"{ckpt_args} "
         f"{rollout_args} "
+        f"{session_args} "
         f"{multimodal_args} "
         f"{grpo_args} "
         f"{optimizer_args} "

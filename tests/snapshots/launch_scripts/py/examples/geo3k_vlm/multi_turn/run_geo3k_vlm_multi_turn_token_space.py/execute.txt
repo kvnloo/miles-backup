@@ -62,9 +62,8 @@ export no_proxy=127.0.0.1 && export PYTHONUNBUFFERED=1 && ray job submit
   --multimodal-keys '{"image": "images"}'
   --shared-media-dir /root/datasets/geo3k_imgurl_processed/media
   --rm-type math
-  --apply-chat-template
   --apply-chat-template-kwargs '{"enable_thinking": false}'
-  --custom-generate-function-path examples.geo3k_vlm.multi_turn.rollout.generate
+  --custom-generate-function-path examples.geo3k_vlm.multi_turn.session_rollout.generate
   --max-turns 3
   --rollout-interaction-env-path examples.geo3k_vlm.multi_turn.env_geo3k
   --rollout-shuffle
@@ -74,6 +73,10 @@ export no_proxy=127.0.0.1 && export PYTHONUNBUFFERED=1 && ray job submit
   --rollout-max-response-len 4096
   --rollout-temperature 1
   --global-batch-size 256 
+  --use-session-server v2
+  --tito-model qwen35
+  --custom-agent-function-path examples.geo3k_vlm.multi_turn.session_rollout.run_agent
+  --custom-agent-function-mode inline 
   --multimodal-token-space-processing
   --trainer-mm-processor-worker-num 4
   --trainer-mm-io-worker-num 4
