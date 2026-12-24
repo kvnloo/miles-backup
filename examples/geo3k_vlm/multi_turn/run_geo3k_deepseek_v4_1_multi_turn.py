@@ -108,6 +108,13 @@ class ScriptArgs(U.ExecuteTrainConfig):
             self.sglang_engram_host_table = True
         else:
             self.rollout_num_gpus = self.rollout_num_nodes * self.num_gpus_per_node
+        if self.train_mode == "lora" and self.lora_rank <= 0:
+            raise ValueError(f"--lora-rank must be positive when --train-mode=lora; got {self.lora_rank}.")
+        if self.enable_dynamic_sampling and self.n_samples_per_prompt < 2:
+            raise ValueError(
+                "--n-samples-per-prompt must be >= 2 when --enable-dynamic-sampling is enabled; "
+                f"got {self.n_samples_per_prompt}."
+            )
         if self.hf_checkpoint is None:
             self.hf_checkpoint = f"{self.model_dir}/{self.model_name}-bf16-mm"
         if self.exclude_modules is None and not self.experts_shared_outer_loras:
