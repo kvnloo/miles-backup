@@ -295,6 +295,7 @@
                 "MILES_POD_UID",
                 "MILES_POD_IP",
                 "MILES_BASE_GPU_ID",
+                "MILES_HOSTED_LAYOUT",
                 "MILES_K8S_NAMESPACE",
                 "MILES_K8S_RELEASE",
                 "MILES_WORKER_METADATA"
@@ -555,6 +556,7 @@
                 "MILES_POD_UID",
                 "MILES_POD_IP",
                 "MILES_BASE_GPU_ID",
+                "MILES_HOSTED_LAYOUT",
                 "MILES_K8S_NAMESPACE",
                 "MILES_K8S_RELEASE",
                 "MILES_WORKER_METADATA"
@@ -575,6 +577,10 @@
             "type": "string"
           },
           "type": "object"
+        },
+        "hostedLayout": {
+          "minLength": 1,
+          "type": "string"
         },
         "replicas": {
           "minimum": 1,
@@ -683,6 +689,7 @@
                 "MILES_POD_UID",
                 "MILES_POD_IP",
                 "MILES_BASE_GPU_ID",
+                "MILES_HOSTED_LAYOUT",
                 "MILES_K8S_NAMESPACE",
                 "MILES_K8S_RELEASE",
                 "MILES_WORKER_METADATA"
